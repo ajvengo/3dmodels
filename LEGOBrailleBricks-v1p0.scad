@@ -19,6 +19,7 @@ V0.6 - added code for additional characters
 V0.7 - code for numbers is improved
 V0.8 - ord function isn't supported on Thingiverse customizer, so processing of input characters is completely different and based on the search function instead
 V1.0 - ready for publication
+V1.1 - added vowel/consonant sets and smooth Braille pimples
 */
 
 /*
@@ -32,11 +33,21 @@ use <Roboto-Black.ttf>
 // Brick height (specified in LEGO height units: 3 is normal brick height, 1 is plate height).
 brickHeight = 1; // [1:1:18]
 
-// Enter the letters to be created. You can enter a carat symbol (^) to start a new row of bricks.
-brick_letters = "Braille^Bricks";
+// Choose a ready-to-render letter set, or Custom to use custom_letters.
+letter_set = "Vowels"; // [Vowels,Consonants,Custom]
 
-// Some dot patterns are assigned to two characters and are differentiated by a prefix. Select the mode for the latin characters printed below the dot pattern. For example, "Both" shows "A 1" for both "A" and "1", while "Single" shows "A" for "A" and "1" for "1".
-text_mode = 1; // [0:single, 1:both]
+// Letters for Custom mode. Enter a caret symbol (^) to start a new column of bricks.
+custom_letters = "Braille^Bricks";
+
+// Lowercase input produces uppercase labels without separate capital-prefix bricks.
+vowel_letters = "aeiouy";
+consonant_letters = "bcdfg^hjklm^npqrs^tvwx^z";
+brick_letters = letter_set == "Vowels" ? vowel_letters :
+                letter_set == "Consonants" ? consonant_letters :
+                custom_letters;
+// Print only the selected letter or number, without showing the alternative
+// character that shares its Braille pattern.
+text_mode = 0; // [0:single, 1:both]
 
 /* [Advanced parameters] */
 
@@ -66,6 +77,11 @@ STUD_DIAMETER = 4.8; // [0.48:0.01:48]
 
 // height of the studs (solid cylinders) on top of a brick (mm)
 STUD_HEIGHT = 1.8; // [0.18:0.01:18]
+
+// Braille dots are smooth ellipsoidal hemispheres. These aliases retain the
+// original model's familiar stud dimensions while making their purpose clear.
+BRAILLE_DOT_DIAMETER = STUD_DIAMETER;
+BRAILLE_DOT_HEIGHT = STUD_HEIGHT;
 
 // outer diameter of the under-tubes (hollow cylinders) on the underside of bricks with length > 1 and width > 1 (mm)
 UNDERTUBE_OUTER_DIAMETER = 6.41; // [0.64:0.01:64.1]
@@ -273,14 +289,15 @@ module brailleBrick(length=4, width=2, height=1, brickText, studPattern) {
         cube([length*UNIT_LENGTH-2*WALL_THICKNESS-PLAY+2*tolerance, width*UNIT_LENGTH-2*WALL_THICKNESS-PLAY+2*tolerance, height*PLATE_HEIGHT]);
     }
 
-  // The studs
+  // Smooth Braille pimples. A thin slice below each ellipsoid's equator is
+  // embedded in the roof, leaving a rounded hemisphere above the surface.
   if(createStuds) {
     translate([0,0, height*PLATE_HEIGHT-0.00001])
       for (y = [0:1]) {
         for (x = [0:2]) {
           if (studPattern[x+3*y] == 1)
           color("Moccasin") translate([(x+0.5)*UNIT_LENGTH, (y+0.5)*UNIT_LENGTH, 0])
-            cylinder(h=STUD_HEIGHT, d=STUD_DIAMETER-2*tolerance);
+            braillePimple();
         }
       }
   }
@@ -319,6 +336,16 @@ module brailleBrick(length=4, width=2, height=1, brickText, studPattern) {
   color("orange") translate([(brickLength-0.25)*UNIT_LENGTH, brickWidth/2*UNIT_LENGTH, height*PLATE_HEIGHT-0.00001]) rotate([0, 0, 90])
     linear_extrude(STUD_HEIGHT*0.5+fudge) text(brickText, font=fontName, size=textSize, halign="center", spacing=letterSpacing);
 
+}
+
+module braillePimple() {
+  dotDiameter = BRAILLE_DOT_DIAMETER-2*tolerance;
+  intersection() {
+    scale([1, 1, BRAILLE_DOT_HEIGHT/(dotDiameter/2)])
+      sphere(d=dotDiameter);
+    translate([-dotDiameter/2, -dotDiameter/2, -fudge])
+      cube([dotDiameter, dotDiameter, BRAILLE_DOT_HEIGHT+fudge]);
+  }
 }
 
 function substring(string, start, end) =
