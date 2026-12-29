@@ -1,0 +1,21 @@
+Braille Learning Tile A–Z
+
+Derivative/adaptation inspired by:
+“Customizable LEGO compatible Braille Bricks” by Lyl3
+https://www.printables.com/model/595238-customizable-lego-compatible-braille-bricks
+
+Original work license:
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes in this implementation include:
+- portrait 2x4 tile geometry
+- 3.2 mm body height
+- rounded corners
+- hemispherical Braille dots
+- raised Roboto glyph
+- custom embossed side texture
+- rewritten parametric OpenSCAD implementation
+- generic interlocking-compatible underside
+
+This derivative is distributed under CC BY-SA 4.0.
